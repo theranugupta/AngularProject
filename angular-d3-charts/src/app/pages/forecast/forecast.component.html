@@ -1,0 +1,113 @@
+<header class="page-head">
+  <div class="left">
+    <img class="flag" [src]="flagUrl()" [alt]="city().country" />
+    <div>
+      <h2>{{ city().name }} — 7-day forecast</h2>
+      <p class="muted">
+        @if (city().admin1) { {{ city().admin1 }}, } {{ city().country }}
+      </p>
+    </div>
+  </div>
+  <div class="actions">
+    <a class="btn outline" [routerLink]="['/dashboard']">← Back to dashboard</a>
+    <button class="btn ghost" (click)="load()" [disabled]="loading()">
+      {{ loading() ? 'Refreshing…' : '↻ Refresh' }}
+    </button>
+  </div>
+</header>
+
+@if (error()) {
+  <div class="alert">{{ error() }}</div>
+}
+
+@if (loading()) {
+  <app-loading-spinner
+    message="Loading weather…"
+    [sub]="'Crunching the 48-hour & 7-day forecast for ' + city().name">
+  </app-loading-spinner>
+}
+
+@if (!loading() && forecast(); as f) {
+  <section class="grid wide">
+    <app-combined-metrics-chart
+      title="All metrics combined — next 48h"
+      info="Temperature, humidity, precipitation and wind plotted together on one time axis. Each series is normalized to 0–100% of its own maximum so their shapes can be compared at a glance — hover the chart to read the real values in their native units."
+      [data]="combinedData()">
+    </app-combined-metrics-chart>
+  </section>
+
+  <section class="grid">
+    <app-temperature-line-chart
+      title="Temperature — next 48h"
+      info="Hourly air temperature at 2 m above ground for the next 48 hours, in °C. Cursor-following tooltip shows the nearest hour's value."
+      [data]="tempData()">
+    </app-temperature-line-chart>
+
+    <app-humidity-area-chart
+      title="Humidity — next 48h"
+      info="Hourly relative humidity (%) for the next 48 hours. Higher values mean the air is closer to saturation; near 100% usually indicates fog, dew or imminent rain."
+      [data]="humidityData()">
+    </app-humidity-area-chart>
+
+    <app-rain-hourly-chart
+      title="🌧️ Rainfall — next 48h"
+      info="Hourly liquid rainfall (mm) for the next 48 hours. This is the rain component only — snow and ice are counted in the daily precipitation chart. Summary below shows the 48-hour total and the peak hour."
+      [data]="rainData()">
+    </app-rain-hourly-chart>
+
+    <app-precipitation-bar-chart
+      title="Precipitation — daily"
+      info="Total precipitation per day (mm) for the next 7 days, summed across all forms — rain, snow, sleet and showers."
+      [data]="precipData()">
+    </app-precipitation-bar-chart>
+
+    <app-wind-bar-chart
+      title="Max wind — daily"
+      info="Maximum wind speed at 10 m above ground (km/h) observed on each of the next 7 days. A useful proxy for how blustery each day will feel."
+      [data]="windData()">
+    </app-wind-bar-chart>
+  </section>
+
+  <section class="daily-table">
+    <h3>Daily breakdown</h3>
+    <div class="t-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Day</th>
+            <th>Date</th>
+            <th>Conditions</th>
+            <th>High / Low</th>
+            <th>Precip</th>
+            <th>Wind</th>
+            <th>Sunrise</th>
+            <th>Sunset</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (d of f.daily; track $index) {
+            <tr>
+              <td class="idx">{{ $index + 1 }}</td>
+              <td>{{ d.date | date: 'EEE' }}</td>
+              <td>{{ d.date | date: 'd MMM' }}</td>
+              <td>
+                <span class="emoji">{{ describe(d.weather_code).icon }}</span>
+                {{ describe(d.weather_code).label }}
+              </td>
+              <td>
+                <span class="hi">{{ d.temp_max | number: '1.0-0' }}°</span>
+                <span class="sep">/</span>
+                <span class="lo">{{ d.temp_min | number: '1.0-0' }}°</span>
+              </td>
+              <td>{{ d.precipitation | number: '1.0-1' }} mm</td>
+              <td>{{ d.wind_max | number: '1.0-0' }} km/h</td>
+              <td>{{ d.sunrise | date: 'HH:mm' }}</td>
+              <td>{{ d.sunset | date: 'HH:mm' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+}

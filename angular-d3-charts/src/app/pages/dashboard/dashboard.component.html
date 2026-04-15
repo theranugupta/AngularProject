@@ -1,0 +1,95 @@
+<section class="toolbar">
+  <app-search-bar (citySelected)="onCity($event)"></app-search-bar>
+  <button class="btn ghost" (click)="useMyLocation()" [disabled]="geoLoading()">
+    {{ geoLoading() ? 'Locating…' : '📍 Use my location' }}
+  </button>
+</section>
+
+@if (error()) {
+  <div class="alert">{{ error() }}</div>
+}
+
+<section class="hero">
+  <div class="city-block">
+    <img class="flag" [src]="flagBigUrl()" [alt]="city().country" />
+    <div>
+      <h2>{{ city().name }}</h2>
+      <p class="sub">
+        @if (city().admin1) { {{ city().admin1 }}, } {{ city().country }}
+      </p>
+      <p class="coords">
+        {{ city().latitude | number: '1.2-2' }}°,
+        {{ city().longitude | number: '1.2-2' }}°
+      </p>
+    </div>
+  </div>
+
+  <div class="actions">
+    <button class="btn primary" [routerLink]="['/forecast']">
+      View 7-Day Forecast →
+    </button>
+    <button class="btn outline" (click)="toggleSave()">
+      {{ isSaved() ? '★ Saved' : '☆ Save city' }}
+    </button>
+  </div>
+</section>
+
+@if (loading()) {
+  <app-loading-spinner
+    message="Loading weather…"
+    [sub]="'Fetching live conditions for ' + city().name">
+  </app-loading-spinner>
+}
+
+@if (!loading() && forecast(); as f) {
+  <section class="current">
+    <div class="big">
+      <span class="icon">{{ weatherDesc()?.icon }}</span>
+      <div>
+        <div class="temp">{{ f.current.temperature | number: '1.0-1' }}°C</div>
+        <div class="label">{{ weatherDesc()?.label }}</div>
+        <div class="muted">
+          Feels like {{ f.current.apparent_temperature | number: '1.0-1' }}°C ·
+          {{ f.current.time | date: 'EEE, d MMM, HH:mm' }}
+        </div>
+      </div>
+    </div>
+
+    <div class="metrics">
+      <div class="metric">
+        <span class="m-label">Humidity</span>
+        <span class="m-value">{{ f.current.humidity }}%</span>
+      </div>
+      <div class="metric">
+        <span class="m-label">Wind</span>
+        <span class="m-value">{{ f.current.wind_speed | number: '1.0-1' }} km/h</span>
+      </div>
+      <div class="metric">
+        <span class="m-label">Precipitation</span>
+        <span class="m-value">{{ f.current.precipitation | number: '1.0-1' }} mm</span>
+      </div>
+      <div class="metric">
+        <span class="m-label">Wind dir</span>
+        <span class="m-value">{{ f.current.wind_direction }}°</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="daily">
+    <h3>7-Day at a glance</h3>
+    <div class="day-grid">
+      @for (d of f.daily; track $index) {
+        <div class="day">
+          <div class="dow">{{ d.date | date: 'EEE' }}</div>
+          <div class="date">{{ d.date | date: 'd MMM' }}</div>
+          <div class="emoji">
+            {{ describe(d.weather_code).icon }}
+          </div>
+          <div class="hi">{{ d.temp_max | number: '1.0-0' }}°</div>
+          <div class="lo">{{ d.temp_min | number: '1.0-0' }}°</div>
+          <div class="precip">💧 {{ d.precipitation | number: '1.0-1' }}mm</div>
+        </div>
+      }
+    </div>
+  </section>
+}

@@ -1,0 +1,50 @@
+<div class="search">
+  <div class="input-row">
+    <span class="icon">🔍</span>
+    <input
+      #inputEl
+      type="text"
+      [(ngModel)]="query"
+      (input)="onInput()"
+      (focus)="results().length && open.set(true)"
+      (blur)="closeSoon()"
+      placeholder="Search any city in the world (e.g. Jehanabad, Bihar)…"
+      autocomplete="off"
+    />
+    @if (loading()) {
+      <span class="spinner" aria-label="Loading"></span>
+    } @else if (query.length > 0) {
+      <button
+        type="button"
+        class="clear-btn"
+        (mousedown)="$event.preventDefault()"
+        (click)="clear()"
+        aria-label="Clear search"
+        title="Clear">
+        ×
+      </button>
+    }
+  </div>
+
+  @if (open()) {
+    @if (results().length > 0) {
+      <ul class="dropdown">
+        @for (city of results(); track trackById($index, city)) {
+          <li (mousedown)="pick(city)">
+            <img [src]="flagUrl(city.country_code)" [alt]="city.country" loading="lazy" />
+            <div class="meta">
+              <span class="name">{{ city.name }}</span>
+              <span class="sub">
+                @if (city.admin1) { {{ city.admin1 }}, } {{ city.country }}
+              </span>
+            </div>
+          </li>
+        }
+      </ul>
+    } @else if (noResults() && query.length >= 2) {
+      <div class="no-results">
+        No matches for "<strong>{{ query }}</strong>". Try a different spelling.
+      </div>
+    }
+  }
+</div>

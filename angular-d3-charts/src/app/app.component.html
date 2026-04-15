@@ -1,0 +1,26 @@
+<header class="app-bar">
+  <a class="brand" [routerLink]="['/dashboard']">
+    <span class="logo">🌤️</span>
+    <div>
+      <h1>{{ title }}</h1>
+      <p>Forecasts &middot; charts &middot; flags</p>
+    </div>
+  </a>
+
+  <nav class="nav">
+    <a routerLink="/dashboard" routerLinkActive="active">Dashboard</a>
+    <a routerLink="/forecast" routerLinkActive="active">Forecast</a>
+    <a routerLink="/cities" routerLinkActive="active">Cities</a>
+    <a routerLink="/about" routerLinkActive="active">About</a>
+  </nav>
+
+  <app-theme-toggle></app-theme-toggle>
+</header>
+
+<main class="page">
+  <router-outlet></router-outlet>
+</main>
+
+<footer class="app-footer">
+  Built with Angular 17 &middot; D3.js v7 &middot; Open-Meteo API
+</footer>

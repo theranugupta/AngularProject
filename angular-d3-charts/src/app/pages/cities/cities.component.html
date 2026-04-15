@@ -1,0 +1,62 @@
+<header class="page-head">
+  <h2>Saved Cities</h2>
+  <p class="muted">
+    Search and add cities to your list. Click open to view their dashboard.
+  </p>
+</header>
+
+<section class="add-row">
+  <app-search-bar (citySelected)="add($event)"></app-search-bar>
+  @if (cities().length > 0) {
+    <button class="btn danger-outline" (click)="clear()">Clear all</button>
+  }
+</section>
+
+@if (cities().length === 0) {
+  <div class="empty">
+    <p>No saved cities yet.</p>
+    <p class="muted">Use the search above to add one, or open the
+      <a [routerLink]="['/dashboard']">dashboard</a> and click <strong>☆ Save city</strong>.
+    </p>
+  </div>
+} @else {
+  <div class="t-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Flag</th>
+          <th>City</th>
+          <th>Region</th>
+          <th>Country</th>
+          <th>Coords</th>
+          <th>Saved</th>
+          <th class="r">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (c of cities(); track $index) {
+          <tr>
+            <td class="idx">{{ $index + 1 }}</td>
+            <td>
+              <img [src]="flag(c.country_code)" [alt]="c.country" loading="lazy" />
+            </td>
+            <td class="strong">{{ c.name }}</td>
+            <td>{{ c.admin1 || '—' }}</td>
+            <td>{{ c.country }}</td>
+            <td class="mono">
+              {{ c.latitude | number: '1.2-2' }}°,
+              {{ c.longitude | number: '1.2-2' }}°
+            </td>
+            <td>{{ c.savedAt | date: 'd MMM, HH:mm' }}</td>
+            <td class="r">
+              <button class="btn small primary" (click)="open(c)">Dashboard</button>
+              <button class="btn small ghost" (click)="view(c)">Forecast</button>
+              <button class="btn small danger-outline" (click)="remove(c.id)">Remove</button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}
